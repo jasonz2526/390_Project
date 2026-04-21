@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-producer
+  namespace: kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-producer
+  template:
+    metadata:
+      labels:
+        app: kafka-producer
+    spec:
+      containers:
+        - name: producer
+          image: us-central1-docker.pkg.dev/infra-affinity-493918-d7/kafka-images/kafka-producer:latest
+          imagePullPolicy: Always
+          env:
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092
+            - name: KAFKA_TOPIC
+              value: baseline-topic
+            - name: PRODUCER_ID
+              value: producer-1
+            - name: MESSAGES_PER_SECOND
+              value: "5"
+            - name: KAFKA_ACKS
+              value: all
