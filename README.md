@@ -68,4 +68,28 @@ kubectl rollout restart deployment/monitoring-grafana -n monitoring
 
 Open Grafana and look for the `Kafka Recovery Baseline` dashboard.
 
-Q1hrkXiJ3X6TRdFG0va5CWbVMmCPC2nH4sR6r9Iy
+## Consumer Lag Exporter
+
+Strimzi can deploy Kafka Exporter as part of the `Kafka` resource. Apply the patch file with:
+
+```bash
+kubectl patch kafka my-cluster -n kafka --type merge --patch-file k8s/kafka-exporter-patch.yaml
+kubectl get pods -n kafka -w
+```
+
+After the exporter pod is running, re-apply the Grafana dashboard:
+
+```bash
+kubectl apply -f k8s/grafana-dashboard-kafka-baseline.yaml
+kubectl rollout restart deployment/monitoring-grafana -n monitoring
+```
+
+To confirm the exporter is being scraped, try these Prometheus queries:
+
+```promql
+up{namespace="kafka", pod=~".*kafka-exporter.*"}
+```
+
+```promql
+kafka_consumergroup_lag{namespace="kafka", consumergroup="baseline-consumer-group"}
+```
